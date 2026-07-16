@@ -1128,5 +1128,319 @@
       });
     });
   </script>
+	<!-- JavaScript for dynamic features (Typing effect, Filters, Portfolio Grid, Graph Toggle, Counters, and Modal) -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Set Current Year in Footer
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // Mobile Menu Toggle
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuToggle.addEventListener('click', () => {
+      const isExpanded = mobileMenuToggle.getAttribute('aria-expanded') === 'true';
+      mobileMenuToggle.setAttribute('aria-expanded', !isExpanded);
+      mobileMenu.classList.toggle('hidden');
+      mobileMenuToggle.querySelector('i').setAttribute('data-lucide', isExpanded ? 'menu' : 'x');
+      lucide.createIcons();
+    });
+
+    // Close mobile menu on link click
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileMenuToggle.setAttribute('aria-expanded', 'false');
+        mobileMenuToggle.querySelector('i').setAttribute('data-lucide', 'menu');
+        lucide.createIcons();
+      });
+    });
+
+    // Auto-Typing Effect for Roles
+    const roles = ["an E-commerce Specialist", "a Digital Entrepreneur", "a Brand Designer", "a Growth Marketer"];
+    let roleIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    const typedRoleEl = document.getElementById('typedRole');
+
+    function typeEffect() {
+      const currentRole = roles[roleIndex];
+      if (isDeleting) {
+        charIndex--;
+      } else {
+        charIndex++;
+      }
+      typedRoleEl.textContent = currentRole.substring(0, charIndex);
+
+      let typeSpeed = isDeleting ? 40 : 80;
+      if (!isDeleting && charIndex === currentRole.length) {
+        typeSpeed = 1600; // Pause at full word
+        isDeleting = true;
+      } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        roleIndex = (roleIndex + 1) % roles.length;
+        typeSpeed = 400; // Pause before next word
+      }
+      setTimeout(typeEffect, typeSpeed);
+    }
+    setTimeout(typeEffect, 400);
+
+    // Scroll Reveal Animation using Intersection Observer
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // Portfolio Data & Grid Render
+    const portfolioData = [
+      {
+        id: 1,
+        title: "Flexora International — Orthopedic Insoles Store",
+        category: "Shopify",
+        summary: "Custom built, premium UX optimization with an Apple-style minimalist aesthetic.",
+        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
+        details: "A comprehensive storefront optimization tailored for high conversion rates. Features custom Liquid enhancements, lightning-fast response cycles, minimalist display layouts, and trusted checkout accelerators."
+      },
+      {
+        id: 2,
+        title: "Luxury Surprise — Premium Gift Store",
+        category: "Shopify",
+        summary: "High-end product showcase structure with specialized interactive upsells.",
+        image: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80",
+        details: "Developed with custom interactive product logic that retains core footer and navigational blocks. Focused entirely on presenting clean visual proof and smooth checkout flows."
+      },
+      {
+        id: 3,
+        title: "Flower Station — Floral Gift Funnels",
+        category: "Marketing",
+        summary: "Performance marketing scaling that achieved a stable 4.8x ROAS trend.",
+        image: "https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=800&q=80",
+        details: "Meta pixel setup, complete catalog restructuring, and high-converting drop creative testing paths designed for scalability in competitive regional target markets."
+      }
+    ];
+
+    const portfolioGrid = document.getElementById('portfolioGrid');
+    const filterButtons = document.querySelectorAll('.filter-button');
+
+    function renderPortfolio(filter = "All") {
+      portfolioGrid.innerHTML = "";
+      const filtered = filter === "All" ? portfolioData : portfolioData.filter(item => item.category === filter);
+      
+      filtered.forEach((item, index) => {
+        const card = document.createElement('article');
+        card.className = "portfolio-card premium-card overflow-hidden group cursor-pointer transition hover:shadow-soft";
+        card.style.animationDelay = `${index * 80}ms`;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `View details for ${item.title}`);
+        
+        card.innerHTML = `
+          <div class="relative aspect-[16/10] overflow-hidden bg-zinc-100 border-b hairline">
+            <img src="${item.image}" alt="${item.title}" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy" />
+            <span class="absolute left-3 top-3 rounded-md bg-white/90 backdrop-blur-sm border border-zinc-200 px-2 py-1 text-xs font-semibold text-ink">${item.category}</span>
+          </div>
+          <div class="p-5">
+            <h3 class="text-xl font-semibold leading-snug group-hover:text-zinc-700 transition">${item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">${item.summary}</p>
+            <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+              Read case study <i data-lucide="arrow-right" class="h-3.5 w-3.5 transition group-hover:translate-x-1"></i>
+            </div>
+          </div>
+        `;
+        
+        card.addEventListener('click', () => openModal(item));
+        portfolioGrid.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    // Filter Trigger Logic
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => {
+          b.classList.remove('bg-ink', 'text-white');
+          b.classList.add('text-zinc-600');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.remove('text-zinc-600');
+        btn.classList.add('bg-ink', 'text-white');
+        btn.setAttribute('aria-pressed', 'true');
+        renderPortfolio(btn.getAttribute('data-filter'));
+      });
+    });
+
+    // Render Initial Portfolio Data
+    renderPortfolio();
+
+    // Modal Control System
+    const modal = document.getElementById('projectModal');
+    const modalClose = document.getElementById('modalClose');
+    const modalBackdrop = modal.querySelector('.modal-backdrop');
+
+    function openModal(project) {
+      document.getElementById('modalCategory').textContent = project.category;
+      document.getElementById('modalTitle').textContent = project.title;
+      document.getElementById('modalBody').innerHTML = `
+        <div class="mt-4 overflow-hidden rounded-lg border hairline bg-zinc-50 aspect-[16/9]">
+          <img src="${project.image}" alt="${project.title}" class="h-full w-full object-cover" />
+        </div>
+        <div class="mt-6 prose text-sm leading-7 text-muted">
+          <p class="font-medium text-ink text-base mb-3">Project Overview</p>
+          <p>${project.details}</p>
+        </div>
+        <div class="mt-8 flex justify-end">
+          <button class="fine-button focus-ring rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white shadow-crisp" type="button" onclick="closeModal()">Close overview</button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      setTimeout(() => modal.classList.add('is-open'), 10);
+      document.body.style.overflow = 'hidden';
+      modalClose.focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove('is-open');
+      setTimeout(() => modal.classList.add('hidden'), 240);
+      document.body.style.overflow = '';
+    }
+
+    [modalClose, modalBackdrop].forEach(el => el.addEventListener('click', closeModal));
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+    // Interactive Chart Component Data & Animation
+    const graphData = {
+      roas: { caption: "ROAS trend", value: "4.8x", delta: "+62% vs baseline", points: "18,86 62,70 106,62 150,44 204,28 242,20", barHeights: [26, 40, 50, 66, 78], primaryIndex: 4 },
+      sales: { caption: "Monthly Sales Revenue", value: "$42.5K", delta: "+114% growth path", points: "18,94 62,82 106,58 150,32 204,18 242,8", barHeights: [16, 28, 52, 74, 88], primaryIndex: 4 }
+    };
+
+    document.querySelectorAll('.graph-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.graph-toggle').forEach(b => {
+          b.classList.remove('bg-ink', 'text-white');
+          b.classList.add('text-zinc-600');
+        });
+        btn.classList.remove('text-zinc-600');
+        btn.classList.add('bg-ink', 'text-white');
+        
+        const key = btn.getAttribute('data-graph');
+        const data = graphData[key];
+        
+        document.getElementById('graphCaption').textContent = data.caption;
+        document.getElementById('graphValue').textContent = data.value;
+        document.getElementById('graphDelta').textContent = data.delta;
+        document.getElementById('graphLine').setAttribute('points', data.points);
+        
+        data.barHeights.forEach((h, i) => {
+          const bar = document.getElementById(`bar${i+1}`);
+          if (bar) {
+            bar.setAttribute('height', h);
+            bar.setAttribute('y', 104 - h);
+            bar.setAttribute('fill', i === data.primaryIndex ? '#101113' : '#d4d8dd');
+          }
+        });
+      });
+    });
+
+    // Mock Ad Interaction Behavior
+    const likeBtn = document.getElementById('metaLikeToggle');
+    const likeCount = document.getElementById('likeCount');
+    likeBtn.addEventListener('click', () => {
+      const isLiked = likeBtn.classList.toggle('is-liked');
+      likeBtn.setAttribute('aria-pressed', isLiked);
+      likeCount.textContent = parseInt(likeCount.textContent) + (isLiked ? 1 : -1);
+      likeBtn.querySelector('span').textContent = isLiked ? 'Liked' : 'Like';
+      lucide.createIcons();
+    });
+
+    // Numerical Stats Accumulator / Counters via Intersection Observer
+    const statElements = document.querySelectorAll('.stat-value');
+    const statObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const target = parseFloat(el.getAttribute('data-target'));
+          const prefix = el.getAttribute('data-prefix') || '';
+          const suffix = el.getAttribute('data-suffix') || '';
+          let current = 0;
+          const duration = 1200;
+          const stepTime = 20;
+          const steps = duration / stepTime;
+          const increment = target / steps;
+          
+          const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+              clearInterval(timer);
+              el.textContent = prefix + target + suffix;
+            } else {
+              el.textContent = prefix + (Number.isInteger(target) ? Math.floor(current) : current.toFixed(1)) + suffix;
+            }
+          }, stepTime);
+          
+          statObserver.unobserve(el);
+        }
+      });
+    }, { threshold: 0.5 });
+    statElements.forEach(el => statObserver.observe(el));
+
+    // Form Client-Side Validation Mechanism
+    const form = document.getElementById('contactForm');
+    const formSuccess = document.getElementById('formSuccess');
+    const sendAnotherBtn = document.getElementById('sendAnother');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let isValid = true;
+      
+      // Clear errors
+      document.querySelectorAll('.field-error').forEach(el => el.textContent = "");
+      
+      const name = document.getElementById('name');
+      if (!name.value.trim()) {
+        document.querySelector('[data-error-for="name"]').textContent = "Name is required.";
+        isValid = false;
+      }
+      
+      const email = document.getElementById('email');
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email.value.trim()) {
+        document.querySelector('[data-error-for="email"]').textContent = "Email is required.";
+        isValid = false;
+      } else if (!emailRegex.test(email.value.trim())) {
+        document.querySelector('[data-error-for="email"]').textContent = "Please enter a valid email address.";
+        isValid = false;
+      }
+      
+      const projectType = document.getElementById('projectType');
+      if (!projectType.value) {
+        document.querySelector('[data-error-for="projectType"]').textContent = "Please select a project type.";
+        isValid = false;
+      }
+      
+      const message = document.getElementById('message');
+      if (message.value.trim().length < 20) {
+        document.querySelector('[data-error-for="message"]').textContent = "Brief must be at least 20 characters long.";
+        isValid = false;
+      }
+      
+      if (isValid) {
+        form.classList.add('hidden');
+        formSuccess.classList.remove('hidden');
+        form.reset();
+      }
+    });
+
+    sendAnotherBtn.addEventListener('click', () => {
+      formSuccess.classList.add('hidden');
+      form.classList.remove('hidden');
+    });
+  </script>
+</body>
 </body>
 </html>
