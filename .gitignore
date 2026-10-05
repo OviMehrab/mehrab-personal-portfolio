@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.ssr/
+.env
+.env.local
+*.tsbuildinfo
+.netlify/

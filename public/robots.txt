@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# The build generates the Sitemap directive from portfolio.siteUrl or Netlify URL.
